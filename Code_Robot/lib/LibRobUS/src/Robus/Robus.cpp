@@ -33,33 +33,9 @@ uint16_t Robus::readIR(uint8_t id){
   return analogRead(IR_PIN[id]);
 }
 
-void Robus::enableServo(uint8_t id){
-  if(id >= 0 && id < 2){
-      __servo__[id].attach(__SERVO_PINS__[id]);
-  }else{
-    Serial.println("Invalid servo id!");
-  }
-}
 
-void Robus::disableServo(uint8_t id){
-  if(id >= 0 && id < 2){
-      __servo__[id].detach();
-  }else{
-    Serial.println("Invalid servo id!");
-  }
-}
 
-void Robus::setAngleServo(uint8_t id, uint8_t angle){
-   if(id<0 || id>1){
-    Serial.println("Invalid servo id!");
-  return;
-  }
-  if(angle < __SERVO_RANGE__[0] || angle > __SERVO_RANGE__[1]){
-    Serial.println("Servo angle is out of range!");
-  return;
-  }
-  __servo__[id].write(angle);
-}
+
 
 float Robus::getRangeSonar(uint8_t id){
   if(id<0 || id>1){

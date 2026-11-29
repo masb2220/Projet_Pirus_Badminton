@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <ramassage.cpp>
 
 int etat = 0;           // 0: repos, 1: ramassage de volants, 2: gestion du bac
 int etatRamassage = 2;  // 2: roaming/scan, 3: récupération du volant

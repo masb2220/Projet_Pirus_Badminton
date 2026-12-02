@@ -24,6 +24,13 @@ void loop() {
   Serial.println("bac up");
   baisser_bacs();
   delay(1000);
+  Serial.println("bac down");
+  lever_pince();
+  delay(1000);
+  Serial.println("pince up");
+  baisser_pince();
+  delay(1000);
+  Serial.println("pince down");
 }
 
 //bonsoir

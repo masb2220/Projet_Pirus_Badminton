@@ -24,15 +24,18 @@ brasBacs.init();
     Serial.println(F("Memoire : les bacs etaient en BAS."));
   }
 
+  ouvrir_pince();
+
 }
 
 void loop() {
-  delay(5000);
-  Serial.println(F("bacs up"));
-  lever_bacs();
-  delay(5000);
-
-  Serial.println(F("bacs down"));
-  baisser_bacs();
+  delay(4000);
+  fermer_pince();
+  delay(1000);
+  lever_pince();
+  delay(1000);
+  ouvrir_pince();
+  delay(1000);
+  baisser_pince();
   
 }

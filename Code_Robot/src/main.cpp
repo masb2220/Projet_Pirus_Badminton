@@ -1,36 +1,38 @@
 #include <Arduino.h>
 #include "ramassage.h"
 
+void setup() {
+  Serial.begin(9600);
+  Serial.println(F("Commandes terminal : stop (figer), off (couper), go (reprendre)"));
 
+  barrel.attach(pin_servo_barrel);
 
-// put function declarations here:
-int myFunction(int, int);
-int bonsoir(){
-  return 1;
+  brasPinceAvant.init();
+
+if (brasPinceAvant.estEnHaut()) {
+  Serial.println(F("Memoire : la pince etait en HAUT."));
+  baisser_pince(); 
+} else {
+  Serial.println(F("Memoire : la pince etait en BAS.")); 
 }
 
-void setup(){
-  Serial.begin(9600);
-  Serial.println("Initialisation des servos...");
-barrel.attach(pin_servo_barrel); //attacher les servos à la librairie servo
-
 brasBacs.init();
-brasPinceAvant.init();
+  if (brasBacs.estEnHaut()) {
+    Serial.println(F("Memoire : les bacs etaient en HAUT."));
+    baisser_bacs();
+  } else {
+    Serial.println(F("Memoire : les bacs etaient en BAS."));
+  }
+
 }
 
 void loop() {
+  delay(5000);
+  Serial.println(F("bacs up"));
   lever_bacs();
-  delay(1000);
-  Serial.println("bac up");
-  baisser_bacs();
-  delay(1000);
-  Serial.println("bac down");
-  lever_pince();
-  delay(1000);
-  Serial.println("pince up");
-  baisser_pince();
-  delay(1000);
-  Serial.println("pince down");
-}
+  delay(5000);
 
-//bonsoir
+  Serial.println(F("bacs down"));
+  baisser_bacs();
+  
+}

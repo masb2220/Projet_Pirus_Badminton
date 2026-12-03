@@ -15,3 +15,5 @@ void lever_pince();
 void baisser_pince();
 void lever_bacs();
 void baisser_bacs();
+void ouvrir_pince();
+void fermer_pince();

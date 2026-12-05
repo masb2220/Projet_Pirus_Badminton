@@ -1,22 +1,33 @@
 #include <Arduino.h>
-#include <ramassage.cpp>
+#include <ramassage.h>
+#include "bluetooth.h"
+#include "deplacement.h"
+#include "logique.h"
+#include "variables.h"
 
 int etat = 0;           // 0: repos, 1: ramassage de volants, 2: gestion du bac
 int etatRamassage = 2;  // 2: roaming/scan, 3: récupération du volant
 int etatBac = 1;        // Sous-états pour l'échange de bac
+int nb_volants = 0;      // Nombre de volants ramassés
 
-// put function declarations here:
-int myFunction(int, int);
-
-void setup()
-{
-  // put your setup code here, to run once:
-  int result = myFunction(2, 3);
+int avancer_et_detecter(){
+  // Code pour détecter un volant avec le scanner,
+  //Retourne 1 si un volant est détecté, sinon 0
 }
 
-void loop() {
-  // put you main code here, to run repeatedly:sadasdasdasdasdad
-} 
+void ramasser_volant() {
+        fermer_pince(); 
+        delay(500); // Attendre que la pince se ferme
+        lever_pince(); 
+        delay(50); // Attendre en haut un peu par précaution
+        ouvrir_pince();
+        delay(500); // Attendre que la pince s'ouvre
+        baisser_pince();
+        delay(50); // Attendre en bas un peu par précaution
+        nb_volants++; // Incrémenter le compteur temporaire de volants ramassés
+  
+}
+
 
 void cases(int num_case) {
 
@@ -30,53 +41,59 @@ switch (etat) {
 
   case 1: // Ramassage de volants
     switch (etatRamassage) {
-      case 2:
-        //roaming habituel avec scans intermittent pour les volants
-        avancer(1); //on avance d'une distance, la fonction avancer devrait checker pour la bordure aussi(imu ou detecteur ou les 2)
+      case 2: //avancer et détecter normalement
 
+       if(avancer_et_detecter() == 0){ //On ne detecte pas de volant, on continue à avancer
+        etatRamassage = 2;
+       }
 
-        if (scanVolants()>0) {
-          etatRamassage = 3; //on scanne pour un volant, si on en trouve un, on va au case 3, on doit avoir la distance du volant en sortie de la fonction, si aucun volant est trouvé, la fct retoune 0
-        } else {
-          etat = 0; //si on ne trouve pas de volant, on retourne en mode repos
-        }
+       else if(avancer_et_detecter() == 1){ //On deteccte un volant, on le ramasse
+        etatRamassage = 3;
+       }
+
+       else if(avancer_et_detecter() == 2){ //On detecte un ligne noire, on va se tourner
+        etatRamassage = 4;
         break;
+       }
+      
+      
+       case 3: //on a détecté un volant, on le ramasse
 
-      case 3: //on a trouvé un volant, on va le chercher
-        avancer(dist_volant); //on avance vers le volant, peut etre quon avance jusqu'à ce qu'on le détecte dans la pince
-        fermer_pince(); //on ferme la pince pour attraper le volant
-        lever_pince(); 
-        ouvrir_pince();
-        tourner(180); //on se tourne vers notre posisition initiale, la fonction tourner doit églamenet modifier un variable dangle pour pouvoir revenir à l'angle initial
-        avancer(dist_volant); //on avance vers notre position initiale
-        tourner(angle_initial); //on se tourne vers notre position initiale
+        driveFor(tps_drivefor_volant); // Avancer pour ramasser le volant
+        delay(tps_drivefor_volant); // Attendre le temps qu'avancer vers le volant prends
+
+        ramasser_volant(); // Ramasser le volant et incrementer nb_volants
+        couleur_compter_volant(); // Compter le volant ramassé pour les stats
+
 
         if (nb_volants > 4) {
           etat = 2; //echange de bac (on passe au switch du bac)
           etatBac = 1; //on initialise le sous-état du bac
-        } else {
+        } 
+        else {
           etatRamassage = 2; //on retourne en mode roaming
         }
         break;
+      
+      case 4: //on detecte une ligne noire, on va se tourner
+        
+      turn(90); //on tourne de 90 
+      driveFor(dist_drivefor_ligne); //on avance un peu pour se replacer
+      turn(90);
+
+      etatRamassage = 2; //on retourne en mode roaming
+
+      break;
+
+
+
     }
     break;
 
   case 2: // Gestion / échange de bac
     switch (etatBac) {
       case 1:
-        tourner((angle_bac-angle_actuel)); //on tourne vers le bac || Pour cette section je ne sais honnetement pas quelle est la meilleure facon de se rendre au bac
-        avancer(dist_bac); //on avance vers les bacs
-
-        //on va a la position du bac x, qu'on trouve avec j'imagine le detecteur de couleur, il faut que les bacs soient dans des coins opposés
-        deposer_bac();// on depose le bac à son endroit
-          
-        //ensuite on va vers l'autre bac
-
-        scan_bac(); //on trouve le bac avec le capteur
-
-        alignement_bac(); //on s'aligne avec le bac selon les donées du capteur
-        prendre_bac(); //On le ramasse le petit tabarnak
-        break;
+      
 
       case 2:
         // Étape supplémentaire pour le bac si nécessaire

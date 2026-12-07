@@ -1,8 +1,12 @@
 #include <Arduino.h>
 #include "ramassage.h"
+#include "Deplacement.h"
+#include "LibRobus.h"
 
 void setup() {
   Serial.begin(9600);
+  BoardInit();
+  Setup_Deplacement();
   Serial.println(F("Commandes terminal : stop (figer), off (couper), go (reprendre)"));
 
   barrel.attach(pin_servo_barrel);

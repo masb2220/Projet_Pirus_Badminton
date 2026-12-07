@@ -14,7 +14,8 @@ void setupMPU(void);
 void straightBot(void);
 void turn(float degrees);
 void driveFor(unsigned long ms_time);
-void driveUntilColor(const char* targetColor);
+int driveUntilColor(const char* targetColor);
+void Setup_Deplacement(void);
 
 // Declaration and global variables for the TCS34725 color sensor
 Adafruit_TCS34725 tcs = Adafruit_TCS34725(TCS34725_INTEGRATIONTIME_24MS, TCS34725_GAIN_16X);
@@ -42,34 +43,8 @@ const float KP_STRAIGHT = 0.01f;
 int back_and_forth_count = 0;
 
 
-void setup(void)
-{
-    BoardInit();
-    Serial.begin(9600);
 
-    if (tcs.begin()) {
-        Serial.println("Found TCS34725");
-    } else {
-        Serial.println("No TCS34725 found ... check your connections");
-        while (1);
-    }
-
-    if (mpu.begin()) {
-        Serial.println("Found MPU6050");
-    }
-    else {
-        Serial.println("No MPU6050 found ... check your connections");
-        while (1);
-    }
-
-    setupMPU();
-
-    // Starting orientation is the reference for everything else
-    angleX = 0;
-    targetHeading = 0;
-}
-
-void loop()
+/* void loop()
 {
     // Sequence 1
     driveUntilColor("Black");
@@ -105,7 +80,7 @@ void loop()
 
 
 }
-
+ */
 const char* getColor(void){
 
     uint16_t r, g, b, c, colorTemp, lux;
@@ -267,10 +242,9 @@ void driveFor(unsigned long ms_time)
     MOTOR_SetSpeed(RIGHT, 0);
 }
 
-void driveUntilColor(const char* targetColor)
+int driveUntilColor(const char* targetColor)
 {
-    currentColor = "Other";   // forget the previous reading so we don't stop instantly
-
+    currentColor = "Other";
     while (strcmp(currentColor, targetColor) != 0)
     {
         straightBot();
@@ -279,8 +253,36 @@ void driveUntilColor(const char* targetColor)
             currentColor = getColor();
             lastColorTime = millis();
         }
+
+    }
+    if(digitalRead(15)) { //read IR sensor for birdie
+        return 2; //birdie detected
     }
 
     MOTOR_SetSpeed(LEFT, 0);
     MOTOR_SetSpeed(RIGHT, 0);
+    return 1; // color detected
+}
+
+void Setup_Deplacement() {
+    if (tcs.begin()) {
+        Serial.println("Found TCS34725");
+    } else {
+        Serial.println("No TCS34725 found ... check your connections");
+        while (1);
+    }
+
+    if (mpu.begin()) {
+        Serial.println("Found MPU6050");
+    }
+    else {
+        Serial.println("No MPU6050 found ... check your connections");
+        while (1);
+    }
+
+    setupMPU();
+
+    // Starting orientation is the reference for everything else
+    angleX = 0;
+    targetHeading = 0;
 }

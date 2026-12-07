@@ -13,7 +13,7 @@ struct BrasConfig {
   int leftUp;
   int steps;
   unsigned long stepMs;
-  int eepromAddr; // Adresse en mémoire permanente (-1 pour désactiver)
+  int eepromAddr; // Adresse en mémoire
 };
 
 // --- Paramètres bras à bacs (Servos 180°) ---

@@ -17,10 +17,10 @@ void waitTracking(unsigned long ms);
 void setupMPU(void);
 void straightBot(void);
 void turn(float degrees);
-int driveUntilColor(const char* color);
+int driveUntilColor(const char* color, bool detecterVolant = true);
 void Setup_Deplacement(void);
 
 void driveFor(unsigned long ms_time);
-int driveUntilColor(const char* targetColor);
+void driveBackwardFor(unsigned long ms_time);
 void waitTracking(unsigned long ms);
 void updateAngle();

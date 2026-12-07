@@ -6,46 +6,12 @@
 #include <Wire.h>
 #include <math.h>
 #include "variables.h"
+#include "deplacement.h"
 
 
-// Mémoire de position discrète et d'orientation
-const int NB_COULOIRS = 10;   // Couloirs numérotés de 0 (gauche) à 9 (droite)
-int posX = 0;                 // Position horizontale actuelle (en nombre de couloirs)
-bool estEnHaut = false;       // false = côté y=0 (bas/bacs), true = côté haut (+y)
-int sensBalayageX = 1;        // +1 = progresse vers la droite (+x), -1 = vers la gauche (-x)
 
-// Normalise un angle en degrés dans l'intervalle ]-180, 180]
-float normalizeAngle(float angle) {
-    while (angle > 180.0f)  angle -= 360.0f;
-    while (angle <= -180.0f) angle += 360.0f;
-    return angle;
-}
 
-// Tourne vers un cap absolu (0 = +y, 90 = +x, 180 = -y, -90 = -x) par le chemin le plus court
-void turnToHeading(float desiredHeading) {
-    float diff = normalizeAngle(desiredHeading - targetHeading);
-    turn(diff);
-}
 
-// À appeler au départ ou après recalibrage complet
-void resetPositionDepart() {
-    angleX = 0;
-    targetHeading = 0;
-    posX = 0;
-    estEnHaut = false;
-    sensBalayageX = 1;
-}
-
-// function declarations here:
-const char* getColor(void);
-void updateAngle(void);
-void waitTracking(unsigned long ms);
-void setupMPU(void);
-void straightBot(void);
-void turn(float degrees);
-void driveFor(unsigned long ms_time);
-int driveUntilColor(const char* targetColor);
-void Setup_Deplacement(void);
 
 // Declaration and global variables for the TCS34725 color sensor
 Adafruit_TCS34725 tcs = Adafruit_TCS34725(TCS34725_INTEGRATIONTIME_24MS, TCS34725_GAIN_16X);
@@ -129,6 +95,14 @@ const char* getColor(void){
     if (r < 150 && g < 150 && b < 150) {
         //Serial.println("Black");
         return "Black";
+    }
+    else if (r > g && r > b && g < 200 && b < 200) {
+        //Serial.println("Red");
+        return "Red";
+    }
+    else if (r > 200 && g > 200 && b < 150) {
+        //Serial.println("Yellow");
+        return "Yellow";
     }
     else {
         //Serial.println("White");
@@ -272,31 +246,49 @@ void driveFor(unsigned long ms_time)
     MOTOR_SetSpeed(RIGHT, 0);
 }
 
-int driveUntilColor(const char* targetColor)
+void driveBackwardFor(unsigned long ms_time)
+{
+    unsigned long start = millis();
+
+    while (millis() - start < ms_time)
+    {
+        updateAngle();
+        float error = targetHeading - angleX;
+        float correction = error * KP_STRAIGHT;
+
+        // En marche arrière, le signe de la correction s'inverse par rapport à la marche avant
+        MOTOR_SetSpeed(RIGHT, -vitesse + correction);
+        MOTOR_SetSpeed(LEFT,  -vitesse - correction);
+    }
+    MOTOR_SetSpeed(LEFT, 0);
+    MOTOR_SetSpeed(RIGHT, 0);
+}
+
+int driveUntilColor(const char* targetColor, bool detecterVolant)
 {
     currentColor = "Other";
     while (strcmp(currentColor, targetColor) != 0)
     {
         straightBot();
 
-        if (millis() - lastColorTime > 100) { // check color every 100ms
+        if (millis() - lastColorTime > 100) {
             currentColor = getColor();
             lastColorTime = millis();
         }
-        if(digitalRead(15)) { //read IR sensor for birdie
-             MOTOR_SetSpeed(LEFT, 0);
-             MOTOR_SetSpeed(RIGHT, 0);
-        return 2; //birdie detected
-    }
-    
+        if (detecterVolant && digitalRead(26)) {
+            MOTOR_SetSpeed(LEFT, 0);
+            MOTOR_SetSpeed(RIGHT, 0);
+            return 2; // Volant détecté
+        }
     }
 
     MOTOR_SetSpeed(LEFT, 0);
     MOTOR_SetSpeed(RIGHT, 0);
-    return 1; // color detected
+    return 1; // Couleur détectée
 }
 
 void Setup_Deplacement() {
+
     pinMode(26, INPUT);
     if (tcs.begin()) {
         Serial.println("Found TCS34725");
@@ -318,4 +310,30 @@ void Setup_Deplacement() {
     // Starting orientation is the reference for everything else
     angleX = 0;
     targetHeading = 0;
+}
+
+
+
+const int NB_COULOIRS = 10;
+int posX = 0;
+bool estEnHaut = false;
+int sensBalayageX = 1;
+
+float normalizeAngle(float angle) {
+    while (angle > 180.0f)  angle -= 360.0f;
+    while (angle <= -180.0f) angle += 360.0f;
+    return angle;
+}
+
+void turnToHeading(float desiredHeading) {
+    float diff = normalizeAngle(desiredHeading - targetHeading);
+    turn(diff);
+}
+
+void resetPositionDepart() {
+    angleX = 0;
+    targetHeading = 0;
+    posX = 0;
+    estEnHaut = false;
+    sensBalayageX = 1;
 }

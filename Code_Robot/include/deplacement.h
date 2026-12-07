@@ -1,5 +1,16 @@
 #pragma once 
 
+extern float angleX;
+extern float targetHeading;
+extern int posX;
+extern bool estEnHaut;
+extern int sensBalayageX;
+extern const int NB_COULOIRS;
+
+void turnToHeading(float desiredHeading);
+void resetPositionDepart(void);
+
+
 const char* getColor(void);
 void updateAngle(void);
 void waitTracking(unsigned long ms);
@@ -11,3 +22,5 @@ void Setup_Deplacement(void);
 
 void driveFor(unsigned long ms_time);
 int driveUntilColor(const char* targetColor);
+void waitTracking(unsigned long ms);
+void updateAngle();

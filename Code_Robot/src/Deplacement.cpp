@@ -5,6 +5,36 @@
 #include <Adafruit_Sensor.h>
 #include <Wire.h>
 #include <math.h>
+#include "variables.h"
+
+
+// Mémoire de position discrète et d'orientation
+const int NB_COULOIRS = 10;   // Couloirs numérotés de 0 (gauche) à 9 (droite)
+int posX = 0;                 // Position horizontale actuelle (en nombre de couloirs)
+bool estEnHaut = false;       // false = côté y=0 (bas/bacs), true = côté haut (+y)
+int sensBalayageX = 1;        // +1 = progresse vers la droite (+x), -1 = vers la gauche (-x)
+
+// Normalise un angle en degrés dans l'intervalle ]-180, 180]
+float normalizeAngle(float angle) {
+    while (angle > 180.0f)  angle -= 360.0f;
+    while (angle <= -180.0f) angle += 360.0f;
+    return angle;
+}
+
+// Tourne vers un cap absolu (0 = +y, 90 = +x, 180 = -y, -90 = -x) par le chemin le plus court
+void turnToHeading(float desiredHeading) {
+    float diff = normalizeAngle(desiredHeading - targetHeading);
+    turn(diff);
+}
+
+// À appeler au départ ou après recalibrage complet
+void resetPositionDepart() {
+    angleX = 0;
+    targetHeading = 0;
+    posX = 0;
+    estEnHaut = false;
+    sensBalayageX = 1;
+}
 
 // function declarations here:
 const char* getColor(void);
@@ -267,6 +297,7 @@ int driveUntilColor(const char* targetColor)
 }
 
 void Setup_Deplacement() {
+    pinMode(26, INPUT);
     if (tcs.begin()) {
         Serial.println("Found TCS34725");
     } else {

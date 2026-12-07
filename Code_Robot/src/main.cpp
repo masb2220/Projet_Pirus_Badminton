@@ -1,46 +1,39 @@
 #include <Arduino.h>
 #include "ramassage.h"
 #include "deplacement.h"
+#include "logique.h"
+#include "bluetooth.h"
 #include "LibRobus.h"
-
+#include "logique_principale.h"
 
 void setup() {
   Serial.begin(9600);
   BoardInit();
   Setup_Deplacement();
-  Serial.println(F("Commandes terminal : stop (figer), off (couper), go (reprendre)"));
+  // Init Bluetooth ici si nécessaire
 
   barrel.attach(pin_servo_barrel);
 
   brasPinceAvant.init();
+  if (brasPinceAvant.estEnHaut()) {
+    baisser_pince(); 
+  }
 
-if (brasPinceAvant.estEnHaut()) {
-  Serial.println(F("Memoire : la pince etait en HAUT."));
-  baisser_pince(); 
-} else {
-  Serial.println(F("Memoire : la pince etait en BAS.")); 
-}
-
-brasBacs.init();
+  brasBacs.init();
   if (brasBacs.estEnHaut()) {
-    Serial.println(F("Memoire : les bacs etaient en HAUT."));
     baisser_bacs();
-  } else {
-    Serial.println(F("Memoire : les bacs etaient en BAS."));
   }
 
   ouvrir_pince();
-
 }
 
 void loop() {
-  delay(4000);
-  fermer_pince();
-  delay(1000);
-  lever_pince();
-  delay(1000);
-  ouvrir_pince();
-  delay(1000);
-  baisser_pince();
-  
+  // 1. Lire les commandes Bluetooth (ex: passer etat à 1 pour démarrer, ou 0 pour stopper)
+  // lire_bluetooth();
+
+  // 2. Maintenir le suivi du gyroscope même quand le robot est au repos (etat 0)
+  updateAngle();
+
+  // 3. Exécuter l'état courant
+  cases();
 }

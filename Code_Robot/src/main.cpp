@@ -7,7 +7,7 @@
 #include "logique_principale.h"
 
 int usbStatus = 0; // 0 = USB débranché, 1 = USB branché
-
+void beep(int times, int duration);
 void setup() {
   Serial.begin(9600);
   pinMode(43, INPUT);
@@ -62,9 +62,9 @@ void loop() {
 
 void beep(int times, int duration) {
     for (int i = 0; i < times; i++) {
-        tone(8, 1000); // Play a 1kHz tone on pin 8
+        AX_BuzzerON();
         delay(duration);
-        noTone(8); // Stop the tone
+        AX_BuzzerOFF();
         delay(duration);
     }
 }

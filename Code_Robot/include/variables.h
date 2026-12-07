@@ -8,7 +8,7 @@ constexpr int tps_drivefor_volant = dist_volant_pince * vitesse_var; //temps pou
 
 const int dist_drivefor_ligne = 4; //distance à avancer apres avoir vu une ligne noire pour se replacer
 const int tps_drivefor_ligne = dist_drivefor_ligne * vitesse_var; //temps pour avancer apres avoir tourné apres avoir vu une ligne noire
-const int temps_par_couloir = 0.5;
+const int temps_par_couloir = 500;
 
 const unsigned long tps_sortie_arene   = 800;  // Avancer d'1 longueur de robot après la ligne noire
 const unsigned long tps_approche_bac   = 500;  // Avancer vers l'emplacement du bac après le virage à 90°

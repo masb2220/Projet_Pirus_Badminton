@@ -18,7 +18,7 @@ struct BrasConfig {
 
 // --- Paramètres bras à bacs (Servos 180°) ---
 constexpr BrasConfig CONFIG_BRAS_1 = {
-  .leftPin    = 6,
+  .leftPin    = 13,
   .rightPin   = 7,
   .minPulseUs = 500,
   .maxPulseUs = 2500,
@@ -35,7 +35,7 @@ constexpr BrasConfig CONFIG_BRAS_1 = {
 // --- Paramètres Pince avant (Servos 270°) ---
 constexpr BrasConfig CONFIG_BRAS_2 = {
   .leftPin    = 4,    //BRANCHER COMME DANAS LE EXCEL PAS COMME ICI!!!!!!
-  .rightPin   = 5,    //BRANCHER COMME DANAS LE EXCEL PAS COMME ICI!!!!!!
+  .rightPin   = 11,    //BRANCHER COMME DANAS LE EXCEL PAS COMME ICI!!!!!!
   .minPulseUs = 500,
   .maxPulseUs = 2500,
   .travelDeg  = 270,

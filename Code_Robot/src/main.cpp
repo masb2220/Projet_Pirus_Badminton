@@ -15,7 +15,7 @@ void setup() {
     Serial.println("Waiting for start button press...");
     delay(1000);
   };
-  digitalWrite(LED_BUILTIN, HIGH); // Turn on the built-in LED to indicate the robot is ready
+  //digitalWrite(LED_BUILTIN, HIGH); // Turn on the built-in LED to indicate the robot is ready
   BoardInit();
   beep(2, 100);
   delay(5000);
@@ -56,8 +56,20 @@ void loop() {
   // 2. Maintenir le suivi du gyroscope même quand le robot est au repos (etat 0)
   updateAngle();
 
-  // 3. Exécuter l'état courant
-  cases();
+ Serial.println("debut tes servos");
+ fermer_pince();
+ delay(500);
+ ouvrir_pince();
+ delay(500);
+ lever_pince();
+ delay(500);
+ baisser_pince();
+ delay(500);
+ lever_bacs();
+ delay(500);
+  baisser_bacs();
+  delay(500);
+  Serial.println("fin tes servos");
 }
 
 void beep(int times, int duration) {

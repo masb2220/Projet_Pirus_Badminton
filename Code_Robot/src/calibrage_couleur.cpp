@@ -32,5 +32,5 @@ void loop() {
     Serial.println(Green);
     Serial.print("Average Blue: ");
     Serial.println(Blue);
-    while(1); // Stop the loop after one calibration
+    delay(10000); // Stop the loop after one calibration
 }

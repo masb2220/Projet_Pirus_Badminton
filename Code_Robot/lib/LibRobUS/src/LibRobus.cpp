@@ -14,13 +14,17 @@ Class to interface some of the ArduinoX "on board" functionnalities
   AudioPlayer __audio__;
   DisplayLCD __display__;
   VexQuadEncoder __vex__;
+#ifdef ROBUS_ENABLE_IR_REMOTE
   IRrecv __irrecv__(IR_RECV_PIN);
+#endif
 
 // Global variables
   // Bluetooth
   void (*BT_func)() = NULL;
   String BlUETOOTH_MSG = "";
+#ifdef ROBUS_ENABLE_IR_REMOTE
   decode_results IR_MSG;
+#endif
 
 
 void BoardInit(){
@@ -258,10 +262,12 @@ String BLUETOOTH_read(){
 }
 
 uint32_t REMOTE_read(){
+#ifdef ROBUS_ENABLE_IR_REMOTE
   if (__irrecv__.decode(&IR_MSG)) {
     __irrecv__.resume(); // Receive the next value
     // Serial.println(IR_MSG.value);
     return IR_MSG.value;
   }
+#endif
   return 0;
 };

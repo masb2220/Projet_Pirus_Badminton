@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "ramassage.h"
 
+
 void setup() {
   Serial.begin(9600);
   Serial.println(F("Commandes terminal : stop (figer), off (couper), go (reprendre)"));

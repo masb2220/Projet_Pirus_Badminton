@@ -42,7 +42,7 @@ switch (etat) {
   case 1: // Ramassage de volants
     switch (etatRamassage) {
       case 2: //avancer et détecter normalement
-
+      
        if(avancer_et_detecter() == 0){ //On ne detecte pas de volant, on continue à avancer
         etatRamassage = 2;
        }
@@ -60,7 +60,7 @@ switch (etat) {
        case 3: //on a détecté un volant, on le ramasse
 
         driveFor(tps_drivefor_volant); // Avancer pour ramasser le volant
-        delay(tps_drivefor_volant); // Attendre le temps qu'avancer vers le volant prends
+        //delay(tps_drivefor_volant); // Attendre le temps qu'avancer vers le volant prends
 
         ramasser_volant(); // Ramasser le volant et incrementer nb_volants
         couleur_compter_volant(); // Compter le volant ramassé pour les stats

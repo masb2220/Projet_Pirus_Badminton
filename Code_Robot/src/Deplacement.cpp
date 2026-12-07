@@ -253,10 +253,12 @@ int driveUntilColor(const char* targetColor)
             currentColor = getColor();
             lastColorTime = millis();
         }
-
-    }
-    if(digitalRead(15)) { //read IR sensor for birdie
+        if(digitalRead(15)) { //read IR sensor for birdie
+             MOTOR_SetSpeed(LEFT, 0);
+             MOTOR_SetSpeed(RIGHT, 0);
         return 2; //birdie detected
+    }
+    
     }
 
     MOTOR_SetSpeed(LEFT, 0);

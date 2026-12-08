@@ -94,6 +94,31 @@ void bluetooth_envoyer_score(int score) {
 }
 
 
+bool bluetooth_pause_demandee() {
+  String cmd;
+  if (bluetooth_recevoir(cmd)) {
+    cmd.trim();
+    cmd.toUpperCase();
+    return (cmd == "PAUSE");
+  }
+  return false;
+}
+
+// Attend sur place jusqu'a recevoir REPRENDRE
+void bluetooth_attendre_reprise() {
+  String cmd;
+  while (true) {
+    if (bluetooth_recevoir(cmd)) {
+      cmd.trim();
+      cmd.toUpperCase();
+      if (cmd == "RESTART") {
+        return;
+      }
+    }
+  }
+}
+
+
 /*
 mettre dans setup:
 couleur_init();
@@ -108,6 +133,15 @@ couleur_reset(); // pour compter les volant à partir de 0
 
 mettre à chaque ramassage de volant:
   couleur_compter_volant();
+
+
+mettre pour le bouton pause, mettre après chaque séquence ?:
+void verifier_pause() {
+  if (bluetooth_pause_demandee()) {
+    // arreter_moteurs();          // fonction a valider avec le déplacement
+    bluetooth_attendre_reprise();  // la sequence reste figee ici
+  }
+}
 
 mettre à la fin de la loop:
   bluetooth_envoyer_score(couleur_score());

@@ -17,3 +17,6 @@ bool couleur_est_rouge();
 void couleur_compter_volant(); // à chaque volant, pour compter le nombre de volants rouges et le nombre total
 int couleur_score(); // Nombre de volants ramasses sur la cible rouge (le score envoye a l'app)
 extern int volants_total;
+
+bool bluetooth_pause_demandee();   // true si l'app a envoye "PAUSE"
+void bluetooth_attendre_reprise(); // bloque jusqu'a "RESTART"
